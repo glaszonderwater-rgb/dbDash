@@ -535,6 +535,8 @@ function idaProfiel(c){
   if(hoog.length) html+=`<p class="its" style="margin-top:.5rem">${TL(`KH-ratio vanaf ${hoog.map(b=>b.from).join(", ")} niet zwakker: na die maaltijden zit je ${_idaPct(_avg(hoog.map(b=>b.hiF)))} van de tijd boven 10.`,`Carb ratio from ${hoog.map(b=>b.from).join(", ")} not weaker: after those meals you're above 10 ${_idaPct(_avg(hoog.map(b=>b.hiF)))} of the time.`,`Rácio não mais fraco: alta depois das refeições.`)}</p>`;
   if(laag.length) html+=`<p class="its" style="margin-top:.5rem">${TL(`KH-ratio vanaf ${laag.map(b=>b.from).join(", ")} niet sterker: na die maaltijden zit je ${_idaN(_avg(laag.map(b=>b.loF))*100)}% van de tijd laag.`,`Carb ratio from ${laag.map(b=>b.from).join(", ")} not stronger: after those meals you're low ${_idaN(_avg(laag.map(b=>b.loF))*100)}% of the time.`,`Rácio não mais forte: baixas depois das refeições.`)}</p>`;
   html+=`</section>`;
+  // Volledig nieuw profiel, in de volgorde van AAPS (KH-ratio · ISF · BAS · DOEL), met wat verandert gemarkeerd
+  try{ html+=_fullProfile4(P); }catch(e){ console.error(e); }
   // meting
   const act=_idaActivation();
   if(act){ const d=Math.floor((Date.now()-act.ts)/864e5), r=Math.min(7,d), dash=(r/7*94.2).toFixed(1);
@@ -571,6 +573,19 @@ async function profActivate(){
 }
 
 /* ── Overnemen in AAPS: stap voor stap, in de volgorde van het lokale profiel ── */
+function _fullProfile4(P){
+  const E=TL("E","U","U"), end=(arr,i)=>i+1<arr.length?arr[i+1].from:"24:00";
+  const row=(from,to,v,nw,d,unit)=>{ const ch=nw!=null&&Math.abs(v-nw)>=(d===2?0.025:0.05);
+    return `<tr class="${ch?"ch":""}"><td>${from}–${to}</td><td><b>${_idaN(v,d)}</b>${unit?` <i>${unit}</i>`:""}</td><td>${ch?`<s>${_idaN(nw,d)}</s>`:""}</td></tr>`; };
+  const tbl=(title,rows,foot)=>`<div class="pfull"><span class="pfk">${title}</span><table>${rows}</table>${foot?`<p class="pff">${foot}</p>`:""}</div>`;
+  const bas=P.basal.map((b,i)=>row(b.from,end(P.basal,i),b.value,b.now&&b.now.length===1?b.now[0]:null,2,`${E}/u`)).join("");
+  const isf=P.isf.map((b,i)=>row(b.from,end(P.isf,i),b.value,b.now,1,"mmol/L")).join("");
+  const ic=P.ic.map((b,i)=>row(b.from,end(P.ic,i),b.value,b.now,1,`g/${E}`)).join("");
+  const tg=P.target&&P.target.lo!=null?`<tr><td>00:00–24:00</td><td><b>${_idaN(P.target.lo)}${P.target.hi!=null&&Math.abs(P.target.hi-P.target.lo)>=0.05?"–"+_idaN(P.target.hi):""}</b> <i>mmol/L</i></td><td></td></tr>`:"";
+  return `<section class="ibox pfullbox"><span class="ilabel">${TL("Volledig nieuw profiel","Full new profile","Perfil novo completo")}</span>
+    <p class="its">${TL("Zo komt het in AAPS te staan. Vetgedrukt is de nieuwe waarde; doorgestreept de oude waar iets verandert.","This is how it goes into AAPS. Bold is the new value; struck through is the old one where something changes.","Assim fica no AAPS.")}</p>
+    ${tbl(TL("KH-ratio","Carb ratio","Rácio HC"),ic)}${tbl("ISF",isf)}${tbl(TL("Basaal","Basal","Basal"),bas,TL(`Totaal ${_idaN(P.dayNew,2)} ${E} per dag (nu ${_idaN(P.dayNow,2)})`,`Total ${_idaN(P.dayNew,2)} ${E} a day (now ${_idaN(P.dayNow,2)})`,`Total ${_idaN(P.dayNew,2)} ${E}/dia`))}${tg?tbl(TL("Doel","Target","Alvo"),tg):""}</section>`;
+}
 function _takeSig(P){ return JSON.stringify([P.basal.map(b=>[b.from,b.value]),P.isf.map(b=>[b.from,b.value]),P.ic.map(b=>[b.from,b.value])]); }
 function _takeState(P){ let s=null; try{ s=JSON.parse(localStorage.getItem("ida.take")||"null"); }catch(_){}
   if(!s||s.sig!==_takeSig(P)) s={sig:_takeSig(P),done:{}}; return s; }

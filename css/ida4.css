@@ -439,3 +439,13 @@ div.an5wl{cursor:default}
 .an5fix .an5fxv{font-family:"Geist Mono",ui-monospace,monospace;font-size:.88rem;text-align:right}
 .an5fix .an5fx i{grid-column:1/-1;font-style:normal;color:var(--muted);font-size:.8rem}
 .an5fix .an5fx i.an5warn{color:var(--hi-t)}
+.pfullbox .pfull{margin-top:.8rem}
+.pfullbox .pfk{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+.pfullbox table{width:100%;border-collapse:collapse;font-family:"Geist Mono",ui-monospace,monospace;font-size:.88rem}
+.pfullbox td{padding:.32rem 0;border-top:1px solid var(--line)}
+.pfullbox td:first-child{color:var(--muted);width:42%}
+.pfullbox td:last-child{text-align:right;color:var(--dim)}
+.pfullbox td b{font-weight:600}
+.pfullbox td i{font-style:normal;color:var(--muted);font-size:.76rem}
+.pfullbox tr.ch td b{color:var(--brand)}
+.pfullbox .pff{margin:.35rem 0 0;font-size:.8rem;color:var(--muted)}
