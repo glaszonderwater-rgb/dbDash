@@ -54,7 +54,7 @@ ok(await page.evaluate(()=>{ const c=_ctx, k=[...c.q.usableKeys].slice(-2)[0], g
 const adv=await page.evaluate(()=>idaAdvice5(_ctx).map(a=>a.id+':'+a.verdict));
 ok(adv.length===6,'zes adviezen gemeten: '+adv);
 const fix=await page.evaluate(()=>idaFixedMeals5(_ctx));
-ok(fix.length>=2&&fix.every(f=>f.g>0&&f.from<f.to),'vaste maaltijden herkend: '+JSON.stringify(fix.map(f=>f.id+' '+f.g)));
+ok(fix.length>=1&&fix.every(f=>f.g>0&&f.from<f.to),'vaste maaltijden herkend (testmaaltijden schuiven met het tijdstip van de test): '+JSON.stringify(fix.map(f=>f.id+' '+f.g)));
 await page.evaluate(()=>showTab('profiel')); await page.waitForTimeout(800);
 ok(await page.evaluate(()=>!!document.querySelector('#profBody .an5fix')),'QuickWizard-voorstel bij Profiel');
 await page.evaluate(()=>showTab('consult')); await page.waitForTimeout(2500);
